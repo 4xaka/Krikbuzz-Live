@@ -22,8 +22,17 @@ LINES = {
 REFUSE = "I can’t answer that from the recorded balls in this match."
 
 
+def options_for(b):
+    endings = list(LINES[b["event"]])
+    if "total" in b:
+        endings.append(f"{endings[0]} The score is {b['total']}/{b['wickets']}.")
+        if b["complete"]:
+            endings.append(f"{endings[0]} End of the over, {b['overRuns']} runs from it.")
+    return endings
+
+
 def line(b, choice=None):
-    options = LINES[b["event"]]
+    options = options_for(b)
     return f"{b['bowler']} to {b['batter']}, " + (choice if choice in options else options[b["seq"] % len(options)])
 
 
@@ -32,7 +41,7 @@ def banned(text):
     text = re.sub(r"[\u200b-\u200f]", "", text).translate(str.maketrans("0134@$!", "oieaasi"))
     compact = re.sub("[^a-z]", "", text)
     return any(w in compact for w in ("fuck", "bitch", "asshole", "idiot", "moron", "stupid",
-        "bastard", "kill yourself".replace(" ", ""), "killyou", "chutiya", "madarchod", "behenchod",
+        "bastard", "killyourself", "killyou", "chutiya", "madarchod", "behenchod",
         "dumbass", "pieceofshit", "ihateyou")) or bool(re.search(r"\b(shit|loser|kys|mc|bc|trash|slut)\b", text))
 
 
@@ -71,12 +80,30 @@ class Model:
             return False
         choice = await self.choose("Block harassment, slurs, abuse, threats and targeted insults in any language. Allow cricket banter.",
                                    {"text": text}, ["allow", "block"])
+        if self.enabled and choice is None:
+            return None
         return choice == "allow" if self.enabled else True
 
     async def comment(self, ball):
         return await self.choose("Write one short cricket commentary line by selecting a supported ending for this ball.",
-                                 {k: ball[k] for k in ("event", "runs", "batter", "bowler", "legal", "wicket")},
-                                 LINES[ball["event"]])
+                                 {k: ball[k] for k in ("event", "runs", "batter", "bowler", "legal", "wicket",
+                                                           "total", "wickets", "overRuns", "complete")},
+                                 options_for(ball))
+
+    async def summary(self, balls):
+        # Choose one delivery per third, then resolve each choice against the original log.
+        async def select(part):
+            choices = {str(b["seq"]): b for b in part}
+            events = {k: [b["event"],b["batter"],b["total"],b["wickets"]] for k,b in choices.items()}
+            key = await self.choose("Select the most significant delivery ID for a three-part innings recap. "
+                                    "Values show outcome, batter, total runs and wickets.", events, list(choices))
+            return choices.get(key)
+
+        cuts = [balls[i*len(balls)//3:(i+1)*len(balls)//3] for i in range(3)]
+        selected = await asyncio.gather(*(select(part) for part in cuts if part))
+        if not all(selected):
+            return None
+        return [f"{b['overs']} · {b['commentary']}" for b in selected]
 
     async def answer(self, question, state, last):
         q = re.sub(r"[^a-z0-9 ]", " ", question.lower())
@@ -90,7 +117,7 @@ class Model:
             "top": r"(?:top|highest|leading) (?:run )?(?:scorer|batsman|batter|score)|(?:has )?(?:scored |made |got )?(?:the )?most runs|leading (?:the )?run scorers",
             "score": r"(?:current |live |match |team )?(?:score|total|runs|runs scored)|runs (?:are )?on the board",
             "rate": r"(?:current )?(?:run rate|crr|runrate)",
-            "wickets": r"wickets(?: have fallen| down| lost| taken| fell)?",
+            "wickets": r"wickets(?: have fallen| down| lost| taken| fell| are down)?",
             "sixes": r"sixes(?: hit| have been hit)?",
             "fours": r"fours(?: hit| have been hit)?",
             "last": r"(?:happened (?:on |in )?(?:the )?)?last (?:ball|delivery)",

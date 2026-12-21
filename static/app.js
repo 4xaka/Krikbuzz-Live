@@ -65,10 +65,13 @@ function score() {
 }
 function feed() {
   const scroll = $('feed').scrollTop, height = $('feed').scrollHeight;
-  $('feed').innerHTML = data.balls.slice().reverse().map(b=>{
+  $('feed').innerHTML = data.balls.slice().reverse().map((b,i)=>{
     const [pair,...rest] = b.commentary.split(', ');
     const delivery = b.legal ? (b.over-1)+'.'+b.ball : b.overs;
-    return `<article class="event"><time>${delivery}</time>${chip(b.event)}
+    const newer=data.balls[data.balls.length-i];
+    const boundary=newer && (newer.game!==b.game || newer.innings!==b.innings)
+      ? `<div class="divider">Match ${b.game} · ${data.teams[b.innings-1]} innings</div>` : '';
+    return boundary+`<article class="event"><time>${delivery}</time>${chip(b.event)}
       <div><strong>${safe(pair)}</strong><p>${safe(rest.join(', '))}</p></div>
       <em>${b.innings===1?'IND':'AUS'} ${b.total}/${b.wickets}</em></article>`;
   }).join('') || empty('Waiting for the first ball');
@@ -282,6 +285,9 @@ function receive(event){
       data.state.seq=e.seq;
     }
   } else if(e.type==='sync'){
+    if(e.state.seq < data.state.seq) {
+      data=null; socket.close(); return;
+    }
     Object.assign(data,e);
     connection(true);render();getPicks();save();retry=750;
   } else if(e.type==='commentary'){

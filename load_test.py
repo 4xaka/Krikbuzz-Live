@@ -1,6 +1,9 @@
 """Run against an isolated local server, or pass your own deployed origin."""
 import asyncio
 import sys
+import tempfile
+import os
+from unittest.mock import patch
 import time
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
@@ -41,8 +44,10 @@ async def main():
     if len(sys.argv)>1:
         await measure(sys.argv[1].rstrip('/'))
     else:
-        async with TestServer(create_app(':memory:')) as server:
-            await measure(str(server.make_url('/')).rstrip('/'))
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ,dict(
+                LLM_API_KEY='',ADMIN_EMAIL='',REDIS_URL='',REPLICA='')):
+            async with TestServer(create_app(folder+'/test.sqlite')) as server:
+                await measure(str(server.make_url('/')).rstrip('/'))
 
 
 if __name__=="__main__":

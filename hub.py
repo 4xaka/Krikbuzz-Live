@@ -44,7 +44,8 @@ class Hub:
         self.local(event)
         if self.redis:
             try:
-                await self.redis.publish(self.channel,json.dumps([self.origin,event]))
+                async with asyncio.timeout(.3):
+                    await self.redis.publish(self.channel,json.dumps([self.origin,event]))
             except Exception:
                 logging.exception("Redis unavailable, primary clients still receive live updates")
 

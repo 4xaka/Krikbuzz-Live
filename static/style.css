@@ -147,3 +147,4 @@ main.wrap{padding-top:14px}.hero{padding:17px;background-position:63% 60%}
 .event em{font-size:11px}td,th{padding:10px 7px;font-size:12px}input{font-size:16px}
 }
 @media(max-width:370px){.meta{font-size:9px}.tabs{font-size:11px}.event em{display:none}#crr{font-size:11px}.team .name{width:78px}.team{gap:6px}}
+.divider{padding:8px 18px;text-align:center;background:var(--soft);color:#4d378f;font-size:12px;font-weight:700}

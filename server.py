@@ -113,10 +113,11 @@ async def enrich(app, ball):
 
 
 async def recap(app, summary):
-    options = ["Three moments from the innings", "How the innings unfolded", "The innings in three deliveries"]
-    choice = await app["model"].choose("Choose a heading for these three cricket highlights.",summary,options)
-    if choice:
-        updated = dict(summary,heading=choice,source="model")
+    rows = app["store"].db.execute("SELECT payload FROM balls WHERE game=? AND innings=? ORDER BY seq",
+                                   (summary["game"],summary["innings"]))
+    clips = await app["model"].summary([json.loads(row[0]) for row in rows])
+    if clips:
+        updated = dict(summary,highlights=clips,heading="AI innings highlights",source="model")
         app["store"].save_summary(updated)
         await app["hub"].publish(dict(type="summary",summary=updated))
 
@@ -161,7 +162,10 @@ async def write(request):
         return web.json_response(store.predict(user["id"],data))
     text = field(data,"text",280)
     store.check_rate(user["id"])
-    if not await app["model"].moderate(text):
+    verdict = await app["model"].moderate(text)
+    if verdict is None:
+        raise Problem(503, "Moderation is temporarily unavailable. Try again in a moment.")
+    if not verdict:
         raise Problem(422, "Message blocked. Keep chat friendly and try again.")
     message = store.chat(user,text)
     await app["hub"].publish(dict(type="chat",message=message))
@@ -170,23 +174,25 @@ async def write(request):
 
 async def loop(app):
     while True:
+        started = asyncio.get_running_loop().time()
         try:
             await tick(app)
         except Exception:
             logging.exception("Delivery failed")
-        await asyncio.sleep(app["interval"])
+        await asyncio.sleep(max(.1, app["interval"] - (asyncio.get_running_loop().time()-started)))
 
 
 async def lifetime(app):
     hub = app["hub"]
     session = ClientSession()
     app["model"] = Model(session)
+    print("Commentary and Q&A:", "LLM configured" if app["model"].enabled else "local rules")
     if not app["replica"]:
         auth.bootstrap(app["store"])
     if os.getenv("REDIS_URL"):
         from redis.asyncio import from_url
         hub.redis = from_url(os.environ["REDIS_URL"],socket_connect_timeout=.2,
-                            socket_timeout=.25, retry_on_timeout=False)
+                            socket_timeout=None, retry_on_timeout=False)
         background(app,hub.relay())
     elif app["replica"]:
         raise ValueError("Replica requires REDIS_URL")

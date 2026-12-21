@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#211449">
+<title>Krikbuzz Live · India vs Australia</title>
+<link rel="icon" href="/icon.svg"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a href="/" class="logo"><img src="/icon.svg" width="36" height="36" alt="">Krikbuzz</a>
+<nav><button id="home" class="active"><i data-i="radio"></i>Match centre</button><button id="board"><i data-i="cup"></i>Leaderboard</button></nav>
+<div class="actions"><button class="icon" id="bell" aria-label="Enable wicket alerts" title="Wicket alerts"><i data-i="bell"></i></button>
+<button class="primary" id="account">Sign in</button></div>
+</div></header>
+<main class="wrap">
+<div id="notice" role="status">Connecting to the match…</div>
+<h1 class="sr">India vs Australia live match centre</h1>
+<section class="card scoreboard" aria-label="Live score">
+<div class="hero">
+<div class="meta"><b id="status">SYNC</b><span id="match">T10</span><span class="dot">•</span><span>Wankhede Stadium, Mumbai</span></div>
+<div id="teams" aria-live="polite" aria-atomic="true">Loading scorecard…</div>
+<div id="context">India vs Australia</div>
+</div>
+<div class="strip"><strong id="over">This over</strong><div id="dots"></div><strong id="total"></strong><span id="crr"></span></div>
+</section>
+<div class="layout">
+<section class="card panel" aria-label="Match details">
+<div class="tabs" id="tabs">
+<button data-tab="feed" class="active">Commentary</button>
+<button data-tab="card">Scorecard</button>
+<button data-tab="recap">Highlights</button>
+<button data-tab="ask"><i data-i="spark"></i>Ask AI</button>
+</div>
+<div id="feed" tabindex="0" aria-label="Recent deliveries"></div>
+<div hidden id="card"></div>
+<div hidden id="recap"></div>
+<div hidden id="ask" class="inside">
+<h2><i data-i="spark"></i>Ask the match</h2>
+<p id="scope"></p>
+<div class="choices"><button>Who is the top scorer?</button><button>Current run rate?</button><button>How many sixes?</button><button>What is the target?</button></div>
+<div id="answer" role="status"></div>
+<form id="question" class="compose"><input aria-label="Ask the match" maxlength="240" required placeholder="Ask about this match…"><button type="button" class="icon" id="mic" aria-label="Use voice" hidden><i data-i="mic"></i></button><button class="primary" aria-label="Ask"><i data-i="send"></i></button></form>
+</div>
+</section>
+<aside>
+<section class="card inside predict">
+<div class="row"><h2><i data-i="target"></i>Predict next over</h2><button id="rules" aria-label="Scoring rules" class="icon"><i data-i="info"></i></button></div>
+<p id="prompt">Waiting for the next over…</p>
+<div class="buckets"><button data-value="0-5">0–5</button><button data-value="6-10">6–10</button><button data-value="11+">11+</button></div>
+<button id="lock" class="primary" disabled>Lock prediction</button>
+<div class="small" id="pickInfo" role="status"></div>
+</section>
+<section class="card chat">
+<div class="row"><h2><i data-i="chat"></i>Fan chat</h2><span class="small" id="chatState"></span></div>
+<div id="messages" role="log" aria-label="Chat messages" tabindex="0"></div>
+<form id="talk" class="compose"><input aria-label="Chat message" placeholder="Say something…" maxlength="280" required><button class="primary" aria-label="Send message"><i data-i="send"></i></button></form>
+</section>
+</aside>
+</div>
+<footer>Simulated T10 match <span>·</span> New delivery every 2.4s <span>·</span> <a href="/api/health">API health</a></footer>
+</main>
+<dialog id="modal" aria-labelledby="title"><div class="row"><h2 id="title"></h2><button class="icon" id="close" aria-label="Close"><i data-i="x"></i></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

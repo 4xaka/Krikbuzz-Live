@@ -4,10 +4,10 @@ An India vs Australia match centre. The demo plays back-to-back simulated T10 ga
 
 ## Run on Windows
 
-Install Python 3.12 with the Python launcher. Extract the ZIP before starting. Double-click **start-windows.bat** in the project folder or run these commands in PowerShell there.
+Install Python 3.11 or newer with the Python launcher. Extract the ZIP before starting. Double-click **start-windows.bat** in the project folder or run these commands in PowerShell there.
 
 ```powershell
-py -3.12 -m venv .venv
+py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe server.py
 ```
@@ -17,7 +17,7 @@ Keep the terminal open and visit [localhost:8000](http://localhost:8000). Stop w
 ## Run on macOS or Linux
 
 ```bash
-python3.12 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python server.py

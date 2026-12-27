@@ -16,6 +16,8 @@ Suppose a fan has seen 120 and the server has reached 124. The browser connects 
 
 The UI requests sync=1 to receive the captured full state after replay. Compact historical balls omit the full scoreboard to save space. The app refreshes chat, rankings and highlights at sync. On first load GET state supplies a recent snapshot and the socket starts at that snapshot's sequence. A reload while offline reads the saved public scorecard. An offline label remains until sync. The service worker caches only listed static assets. The app saves the scorecard separately from authentication.
 
+If a browser presents a sequence ahead of the server (for example, after an ephemeral database reset), the hub caps replay at its durable high-water mark and sends an authoritative sync snapshot. The client discards its newer local state, fetches the current state and reconnects from that sequence.
+
 If the process dies after commit and before publishing, reconnecting clients still find the delivery in SQLite. A client sending since=0 requests the entire history. The REST endpoint streams large ranges rather than loading the whole log at once.
 
 ## Cricket and prediction invariants

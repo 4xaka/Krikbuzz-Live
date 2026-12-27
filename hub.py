@@ -80,6 +80,10 @@ class Hub:
         self.clients[ws] = queue
         state = self.store.state()
         high = state["seq"]
+        # A client can outlive a non-persistent deployment and present a seq
+        # from a newer database. The sync frame below lets it replace that
+        # stale local state with this server's authoritative snapshot.
+        since = min(since, high)
 
         async def write():
             cursor = since

@@ -4,24 +4,24 @@ The submission needs an accessible public GitHub repository and a live HTTPS ser
 
 ## 1. Prepare a public repository
 
-The ZIP includes the working source and a Git bundle of local development commits. To preserve history, open PowerShell at the extracted folder containing the bundle and run the following. The clone creates a new folder beside the supplied source.
+The delivered project folder includes the working source and its Git history. Open PowerShell in that folder (the one containing `server.py`) and review the history:
 
 ```powershell
-git clone .\krikbuzz-history.bundle krikbuzz-repo
-Set-Location .\krikbuzz-repo
-git remote remove origin
 git log --oneline
 ```
 
-Create an empty public repository called **krikbuzz-live** in your own GitHub account after the competition start. Leave GitHub's optional starter files unchecked. Review the files and changes before pushing. Replace YOUR-USERNAME in the commands.
+Create an empty public repository called **krikbuzz-live** in your own GitHub account after the competition start. Leave GitHub's optional starter files unchecked. Review the files and changes, then commit the local edits with your own Git identity. Replace YOUR-USERNAME in the commands.
 
 ```powershell
+git diff --check
+git add ARCHITECTURE.md DEPLOYMENT.md WALKTHROUGH.md hub.py
+git commit -m "Harden reconnect and finalize deployment guidance"
 git remote add origin https://github.com/YOUR-USERNAME/krikbuzz-live.git
 git status
 git push -u origin main
 ```
 
-If you edited the supplied source folder, copy those changes into the clone and commit them before pushing. The bundle contains the original local author label Krikbuzz Live. Use your own Git identity for your subsequent commits. Keep credentials, databases, test accounts and .env files out of the repository.
+The project folder has no GitHub remote configured. Use your own Git identity for any commits you make. Keep credentials, databases, test accounts and .env files out of the repository.
 
 ## 2. Configure the provider
 

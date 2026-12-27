@@ -24,12 +24,12 @@ Use the application with two tabs. Make one prediction and a chat post before th
 
 **What if the provider stops responding?** A delivery already has a provisional line. Local rules can still answer supported questions. Configured moderation refuses to accept a message without a verdict. Inspect provider quota and logs if this persists.
 
-**What has actually been verified?** The local contract suite, fake provider and bus, and local socket load checks are different from production verification. Run the hosted checks and browser test yourself before claiming those results. Review the deployment checklist.
+**What should be verified before claiming results?** Run the local contract suite, fake provider and bus coverage, local socket load check, and browser smoke check. Then run the hosted checks separately; local results do not establish public-network latency or deployment uptime.
 
 ## Three-line application draft
 
 Use after configuring and verifying the hosted features. Adjust it to reflect your final work.
 
-Krikbuzz Live streams simulated T10 matches with ball-by-ball scores, predictions, live rankings and fan chat.  
-Python, aiohttp, SQLite and WebSockets power replay, with constrained AI commentary, moderation and scorecard Q&A.  
+Krikbuzz Live is a mobile-first simulated T10 match centre with live scores, ball-by-ball commentary, predictions, rankings and fan chat.<br>
+Python, aiohttp, SQLite and WebSockets provide persistent replay; a configurable LLM adds constrained commentary, moderation, highlights and scorecard Q&A.<br>
 Next I would move shared state to PostgreSQL and load-test multiple WebSocket gateways across regions.
